@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Mock Test Result{% endblock %}
+{% block page_subtitle %}Review your performance breakdown.{% endblock %}
+
+{% block head %}
+<style>
+    .result-container { max-width: 800px; margin: 0 auto; }
+    .score-header { text-align: center; background: var(--card-bg); border-radius: var(--border-radius); padding: 3rem; box-shadow: var(--card-shadow); margin-bottom: 2rem; border-top: 5px solid var(--primary); border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
+    .score-circle { width: 150px; height: 150px; border-radius: 50%; background: rgba(147, 129, 255, 0.1); border: 8px solid var(--primary); margin: 0 auto 1.5rem auto; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+    .score-text { font-size: 3rem; font-weight: 800; color: var(--text-primary); line-height: 1; }
+    .score-sub { font-size: 1rem; color: var(--text-secondary); font-weight: 500; }
+    
+    .analysis-card { background: var(--card-bg); border-radius: var(--border-radius); padding: 2rem; box-shadow: var(--card-shadow); margin-bottom: 2rem; border: 1px solid var(--border-color); }
+    .analysis-card h3 { margin-top: 0; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    
+    .cat-row { display: flex; align-items: center; margin-bottom: 1.5rem; }
+    .cat-name { width: 200px; font-weight: 500; }
+    .cat-bar-bg { flex-grow: 1; height: 16px; background: rgba(147, 129, 255, 0.15); border-radius: 10px; overflow: hidden; margin-right: 1rem; }
+    .cat-bar-fill { height: 100%; background: var(--primary); border-radius: 10px; transition: width 1s ease-in-out; }
+    .cat-score { width: 50px; text-align: right; font-weight: bold; color: var(--text-secondary); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    
+    <div class="score-header">
+        <h2 style="margin-bottom: 2rem;">Mock Test Completed! <i class="fa-solid fa-medal" style="color: var(--warning);"></i></h2>
+        <div class="score-circle">
+            <div class="score-text">{{ result.score }}</div>
+            <div class="score-sub">out of {{ result.total_questions }}</div>
+        </div>
+        <h3 style="margin: 0; color: var(--primary); font-size: 1.5rem;">{{ result.percentage }}% Accuracy</h3>
+        <p style="color: var(--text-secondary); margin-top: 0.5rem;"><i class="fa-regular fa-calendar" style="margin-right: 0.25rem;"></i> Submitted on {{ result.created_at.strftime('%B %d, %Y') }}</p>
+    </div>
+    
+    <div class="analysis-card">
+        <h3><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 0.5rem;"></i> Performance Analysis by Category</h3>
+        
+        {% for cat, stats in result.analysis.items() %}
+        <div class="cat-row">
+            <div class="cat-name">{{ cat }}</div>
+            <div class="cat-bar-bg">
+                <div class="cat-bar-fill" style="width: {{ (stats.correct / stats.total) * 100 }}%;"></div>
+            </div>
+            <div class="cat-score">{{ stats.correct }}/{{ stats.total }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="/mock_test" class="btn btn-primary" style="padding: 1rem 3rem;"><i class="fa-solid fa-arrow-left"></i> Back to Mock Tests</a>
+    </div>
+    
+</div>
+{% endblock %}

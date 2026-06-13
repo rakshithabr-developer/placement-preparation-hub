@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ category }} Quiz{% endblock %}
+{% block page_subtitle %}Answer all questions within the time limit.{% endblock %}
+
+{% block head %}
+<style>
+    .quiz-header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 1rem 2rem; position: sticky; top: 0; z-index: 100; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); margin-bottom: 2rem; border-radius: var(--border-radius); }
+    .timer { font-size: 1.5rem; font-weight: bold; color: var(--danger); background: rgba(239, 68, 68, 0.1); padding: 0.5rem 1rem; border-radius: var(--border-radius); }
+    .question-card { margin-bottom: 1.5rem; }
+    .question-text { font-size: 1.15rem; font-weight: 500; margin-bottom: 1.5rem; }
+    .options-group { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option-label { display: flex; align-items: center; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--border-radius); cursor: pointer; transition: all var(--transition-speed) ease; background: var(--card-bg); }
+    .option-label:hover { background: rgba(147, 129, 255, 0.05); border-color: var(--primary); }
+    .option-label input { margin-right: 1rem; transform: scale(1.2); cursor: pointer; }
+    .option-label.selected { border-color: var(--primary); background: rgba(147, 129, 255, 0.1); }
+</style>
+{% endblock %}
+
+{% block content %}
+<form id="quizForm" action="{{ url_for('aptitude_submit') }}" method="POST" style="max-width: 800px; margin: 0 auto;">
+    <div class="quiz-header">
+        <h2 style="margin:0;"><i class="fa-solid fa-stopwatch" style="color: var(--primary); margin-right: 0.5rem;"></i>Time Remaining</h2>
+        <div class="timer" id="timerDisplay">10:00</div>
+    </div>
+
+    {% for q in questions %}
+    <div class="card question-card">
+        <h3 class="question-text">{{ loop.index }}. {{ q.question_text }}</h3>
+        <div class="options-group">
+            <label class="option-label">
+                <input type="radio" name="q_{{ q.id }}" value="A"> {{ q.option_a }}
+            </label>
+            <label class="option-label">
+                <input type="radio" name="q_{{ q.id }}" value="B"> {{ q.option_b }}
+            </label>
+            <label class="option-label">
+                <input type="radio" name="q_{{ q.id }}" value="C"> {{ q.option_c }}
+            </label>
+            <label class="option-label">
+                <input type="radio" name="q_{{ q.id }}" value="D"> {{ q.option_d }}
+            </label>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="text-center mt-3">
+        <button type="submit" class="btn btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem;"><i class="fa-solid fa-check-double"></i> Submit Quiz</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

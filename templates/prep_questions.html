@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block page_title %}
+    <a href="/prep" class="text-muted" style="font-size: 1rem; text-decoration: none; margin-bottom: 0.5rem; display: inline-block;"><i class="fa-solid fa-arrow-left"></i> Back to Subjects</a><br>
+    {{ subject }} Interview Questions
+{% endblock %}
+{% block page_subtitle %}Click on a question to reveal the answer. Use the star icon to bookmark.{% endblock %}
+
+{% block head %}
+<style>
+    .search-container { margin-bottom: 2rem; display: flex; gap: 1rem; }
+    .search-input { flex-grow: 1; padding: 1rem 1.5rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); font-size: 1.1rem; font-family: inherit; background: var(--card-bg); color: var(--text-primary); }
+    .search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(147, 129, 255, 0.2); }
+    
+    .qa-list { display: flex; flex-direction: column; gap: 1rem; }
+    .qa-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); overflow: hidden; transition: all var(--transition-speed) ease; }
+    .qa-card:hover { box-shadow: var(--hover-shadow); }
+    .qa-header { padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; background: rgba(147, 129, 255, 0.05); }
+    .qa-header:hover { background: rgba(147, 129, 255, 0.1); }
+    .qa-question { font-weight: 600; font-size: 1.1rem; margin: 0; flex-grow: 1; color: var(--text-primary); }
+    .qa-answer { padding: 0 1.5rem; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease; background: var(--card-bg); color: var(--text-secondary); line-height: 1.6; }
+    .qa-card.open .qa-answer { max-height: 1000px; padding: 1.5rem; border-top: 1px solid var(--border-color); }
+    .chevron { transition: transform 0.3s ease; margin-left: 1rem; color: var(--text-secondary); }
+    .qa-card.open .chevron { transform: rotate(180deg); }
+
+    .bookmark-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; margin-left: 1rem; padding: 0.5rem; transition: transform var(--transition-speed); }
+    .bookmark-btn:hover { transform: scale(1.2); }
+    .bookmarked { color: var(--warning); /* Gold star */ }
+    .unbookmarked { color: var(--border-color); text-shadow: 0 0 1px var(--text-muted); }
+    
+    .no-results { text-align: center; padding: 3rem; color: var(--text-secondary); font-size: 1.2rem; display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div style="position: relative; width: 100%;">
+        <i class="fa-solid fa-search" style="position: absolute; left: 1rem; top: 1.2rem; color: var(--text-muted);"></i>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search questions or keywords..." style="padding-left: 3rem; width: 100%;">
+    </div>
+</div>
+
+<div class="qa-list" id="qaList">
+    {% for q in questions %}
+    <div class="qa-card">
+        <div class="qa-header">
+            <h3 class="qa-question"><i class="fa-solid fa-circle-question" style="color: var(--primary); margin-right: 0.5rem;"></i>{{ q.question }}</h3>
+            <div style="display: flex; align-items: center;">
+                <i class="fa-solid fa-chevron-down chevron"></i>
+                <button class="bookmark-btn {% if q.id in bookmarked_ids %}bookmarked{% else %}unbookmarked{% endif %}" data-id="{{ q.id }}">
+                    <i class="fa-solid fa-star"></i>
+                </button>
+            </div>
+        </div>
+        <div class="qa-answer">
+            {{ q.answer }}
+        </div>
+    </div>
+    {% endfor %}
+    <div class="no-results" id="noResults">
+        <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: var(--border-color); margin-bottom: 1rem; display: block;"></i>
+        No questions matched your search.
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Accordion Logic
+    document.querySelectorAll('.qa-header').forEach(header => {
+        header.addEventListener('click', (e) => {
+            // Prevent toggling if the user clicked the bookmark button
+            if(e.target.closest('.bookmark-btn')) return;
+            
+            const card = header.parentElement;
+            card.classList.toggle('open');
+        });
+    });
+
+    // Search Filter Logic
+    const searchInput = document.getElementById('searchInput');
+    const qaCards = document.querySelectorAll('.qa-card');
+    const noResults = document.getElementById('noResults');
+
+    searchInput.addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        let visibleCount = 0;
+
+        qaCards.forEach(card => {
+            const questionText = card.querySelector('.qa-question').innerText.toLowerCase();
+            const answerText = card.querySelector('.qa-answer').innerText.toLowerCase();
+
+            if (questionText.includes(term) || answerText.includes(term)) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    });
+
+    // Bookmark Toggle Logic
+    document.querySelectorAll('.bookmark-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const qId = btn.getAttribute('data-id');
+            // Optimistic UI Update
+            const isCurrentlyBookmarked = btn.classList.contains('bookmarked');
+            
+            if (isCurrentlyBookmarked) {
+                btn.classList.remove('bookmarked');
+                btn.classList.add('unbookmarked');
+            } else {
+                btn.classList.remove('unbookmarked');
+                btn.classList.add('bookmarked');
+            }
+
+            try {
+                const response = await fetch(`/prep/bookmark/${qId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+                
+                if (data.status !== 'success') {
+                    // Revert on failure
+                    if (isCurrentlyBookmarked) {
+                        btn.classList.add('bookmarked');
+                        btn.classList.remove('unbookmarked');
+                    } else {
+                        btn.classList.add('unbookmarked');
+                        btn.classList.remove('bookmarked');
+                    }
+                    alert('Failed to save bookmark.');
+                }
+            } catch (error) {
+                alert('Network error while saving bookmark.');
+            }
+        });
+    });
+</script>
+{% endblock %}

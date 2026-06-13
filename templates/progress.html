@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Progress Tracker{% endblock %}
+{% block page_subtitle %}Monitor your study hours, mock test scores, and overall placement readiness.{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<section class="metrics-grid">
+    <div class="card metric-card">
+        <div class="metric-icon"><i class="fa-regular fa-clock"></i></div>
+        <div class="metric-info">
+            <h3>Tests Completed</h3>
+            <p class="metric-value">{{ stats.tests_completed }}</p>
+        </div>
+    </div>
+    <div class="card metric-card">
+        <div class="metric-icon"><i class="fa-solid fa-laptop-code"></i></div>
+        <div class="metric-info">
+            <h3>Problems Solved</h3>
+            <p class="metric-value">{{ stats.coding_solved }}</p>
+        </div>
+    </div>
+    <div class="card metric-card">
+        <div class="metric-icon"><i class="fa-solid fa-book-open"></i></div>
+        <div class="metric-info">
+            <h3>Questions Read</h3>
+            <p class="metric-value">{{ stats.questions_read }}</p>
+        </div>
+    </div>
+    <div class="card metric-card">
+        <div class="metric-icon" style="color: var(--warning);"><i class="fa-solid fa-fire"></i></div>
+        <div class="metric-info">
+            <h3>Study Hours</h3>
+            <p class="metric-value">{{ stats.study_hours }}</p>
+        </div>
+    </div>
+</section>
+
+<!-- Charts -->
+<section class="charts-grid mb-3">
+    <div class="card chart-card">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-chart-column" style="color: var(--primary); margin-right: 0.5rem;"></i>Recent Mock Test Scores</h3>
+        <canvas id="barChart" height="150"></canvas>
+    </div>
+    <div class="card chart-card">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 0.5rem;"></i>Effort Distribution</h3>
+        <canvas id="pieChart"></canvas>
+    </div>
+</section>
+
+<!-- Progress Bars -->
+<section class="card mb-3">
+    <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-crosshairs" style="color: var(--primary); margin-right: 0.5rem;"></i>Target Goals</h3>
+    
+    <div class="mb-3">
+        <div class="flex-between mb-1" style="font-weight: 500;">
+            <span>Coding Mastery ({{ stats.coding_solved }}/50)</span>
+            <span>{{ [ (stats.coding_solved / 50 * 100)|round, 100 ] | min }}%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width: {{ [ (stats.coding_solved / 50 * 100), 100 ] | min }}%;"></div>
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <div class="flex-between mb-1" style="font-weight: 500;">
+            <span>Mock Test Veteran ({{ stats.tests_completed }}/10)</span>
+            <span>{{ [ (stats.tests_completed / 10 * 100)|round, 100 ] | min }}%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width: {{ [ (stats.tests_completed / 10 * 100), 100 ] | min }}%; background-color: var(--success);"></div>
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <div class="flex-between mb-1" style="font-weight: 500;">
+            <span>Interview Preparedness ({{ stats.questions_read }}/30)</span>
+            <span>{{ [ (stats.questions_read / 30 * 100)|round, 100 ] | min }}%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width: {{ [ (stats.questions_read / 30 * 100), 100 ] | min }}%; background-color: var(--warning);"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Data injected from Python
+    const testLabels = {{ test_labels | safe }};
+    const testScores = {{ test_scores | safe }};
+    
+    const effortCoding = {{ stats.coding_solved }} * 1.0;
+    const effortTests = {{ stats.tests_completed }} * 0.5;
+    const effortRead = {{ stats.questions_read }} * 0.2;
+    
+    // Ensure pie chart renders even if all are zero
+    const pieData = (effortCoding === 0 && effortTests === 0 && effortRead === 0) 
+        ? [1, 1, 1] 
+        : [effortCoding, effortTests, effortRead];
+
+    // Read colors from CSS vars to match theme
+    const style = getComputedStyle(document.body);
+    const primaryColor = style.getPropertyValue('--primary').trim() || '#9381FF';
+    const successColor = style.getPropertyValue('--success').trim() || '#10b981';
+    const warningColor = style.getPropertyValue('--warning').trim() || '#f59e0b';
+
+    // Bar Chart (Recent Tests)
+    const ctxBar = document.getElementById('barChart').getContext('2d');
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: testLabels.length > 0 ? testLabels : ['No Tests Yet'],
+            datasets: [{
+                label: 'Score %',
+                data: testScores.length > 0 ? testScores : [0],
+                backgroundColor: primaryColor,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+
+    // Pie Chart (Effort Distribution)
+    const ctxPie = document.getElementById('pieChart').getContext('2d');
+    new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: ['Coding (Hrs)', 'Mock Tests (Hrs)', 'Reading (Hrs)'],
+            datasets: [{
+                data: pieData,
+                backgroundColor: [primaryColor, successColor, warningColor],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '60%'
+        }
+    });
+</script>
+{% endblock %}

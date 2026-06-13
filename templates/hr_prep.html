@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block page_title %}HR Interview Preparation{% endblock %}
+{% block page_subtitle %}Study expert tips and high-quality sample answers for the most common behavioral questions.{% endblock %}
+
+{% block head %}
+<style>
+    .search-container { margin-bottom: 2rem; display: flex; gap: 1rem; }
+    .search-input { flex-grow: 1; padding: 1rem 1.5rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); font-size: 1.1rem; font-family: inherit; background: var(--card-bg); color: var(--text-primary); }
+    .search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(147, 129, 255, 0.2); }
+    
+    .qa-list { display: flex; flex-direction: column; gap: 1.5rem; }
+    .qa-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); overflow: hidden; transition: all var(--transition-speed) ease; }
+    .qa-card:hover { box-shadow: var(--hover-shadow); }
+    .qa-header { padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; background: rgba(147, 129, 255, 0.05); border-bottom: 1px solid var(--border-color); }
+    .qa-question { font-weight: 600; font-size: 1.2rem; margin: 0; color: var(--text-primary); }
+    
+    .qa-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    
+    .tips-section { background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--warning); padding: 1rem; border-radius: 0.25rem; }
+    .tips-section strong { color: var(--warning); display: block; margin-bottom: 0.25rem; }
+    
+    .accordion-btn { background: var(--primary); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; cursor: pointer; font-weight: bold; align-self: flex-start; transition: background var(--transition-speed); }
+    .accordion-btn:hover { background: var(--primary-light); }
+    
+    .sample-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out, padding 0.4s ease, margin-top 0.4s ease; background: rgba(147, 129, 255, 0.1); border-radius: 0.5rem; color: var(--text-secondary); line-height: 1.6; }
+    .sample-answer.open { max-height: 1000px; padding: 1.5rem; margin-top: 0.5rem; border: 1px solid var(--border-color); }
+    
+    .no-results { text-align: center; padding: 3rem; color: var(--text-secondary); font-size: 1.2rem; display: none; }
+    
+    .crm-link { display: inline-block; margin-top: 1.5rem; color: var(--primary); font-weight: 600; text-decoration: none; }
+    .crm-link:hover { text-decoration: underline; color: var(--primary-light); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div style="position: relative; width: 100%;">
+        <i class="fa-solid fa-search" style="position: absolute; left: 1rem; top: 1.2rem; color: var(--text-muted);"></i>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search HR questions..." style="padding-left: 3rem; width: 100%;">
+    </div>
+</div>
+
+<div class="qa-list" id="qaList">
+    {% for q in questions %}
+    <div class="qa-card">
+        <div class="qa-header">
+            <h3 class="qa-question"><i class="fa-regular fa-comment-dots" style="color: var(--primary); margin-right: 0.5rem;"></i>{{ q.question_text }}</h3>
+        </div>
+        <div class="qa-body">
+            {% if q.tips %}
+            <div class="tips-section">
+                <strong><i class="fa-solid fa-lightbulb"></i> Expert Tip</strong>
+                {{ q.tips }}
+            </div>
+            {% endif %}
+            
+            {% if q.sample_answer %}
+            <button class="accordion-btn"><i class="fa-solid fa-eye"></i> View Sample Answer</button>
+            <div class="sample-answer">
+                {{ q.sample_answer }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    <div class="no-results" id="noResults">
+        <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: var(--border-color); margin-bottom: 1rem; display: block;"></i>
+        No questions matched your search.
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 3rem; padding-bottom: 3rem;">
+    <h3 style="color: var(--text-primary);">Ready to write your own answers?</h3>
+    <a href="/interview" class="crm-link">Go to the Interview CRM <i class="fa-solid fa-arrow-right"></i></a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Accordion Logic
+    document.querySelectorAll('.accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const answerDiv = btn.nextElementSibling;
+            answerDiv.classList.toggle('open');
+            
+            if(answerDiv.classList.contains('open')) {
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> Hide Sample Answer';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-eye"></i> View Sample Answer';
+            }
+        });
+    });
+
+    // Search Filter Logic
+    const searchInput = document.getElementById('searchInput');
+    const qaCards = document.querySelectorAll('.qa-card');
+    const noResults = document.getElementById('noResults');
+
+    searchInput.addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        let visibleCount = 0;
+
+        qaCards.forEach(card => {
+            const questionText = card.querySelector('.qa-question').innerText.toLowerCase();
+
+            if (questionText.includes(term)) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    });
+</script>
+{% endblock %}

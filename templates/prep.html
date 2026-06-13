@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Interview Preparation{% endblock %}
+{% block page_subtitle %}Master core CS concepts with frequently asked interview questions.{% endblock %}
+
+{% block head %}
+<style>
+    .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+    .subject-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 2.5rem 2rem; text-align: center; text-decoration: none; color: var(--text-primary); transition: all var(--transition-speed) ease; box-shadow: var(--card-shadow); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 200px; position: relative; overflow: hidden; }
+    .subject-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--primary); transform: scaleX(0); transition: transform var(--transition-speed); transform-origin: left; }
+    .subject-card:hover { transform: translateY(-5px); box-shadow: var(--hover-shadow); border-color: var(--primary-light); }
+    .subject-card:hover::before { transform: scaleX(1); }
+    .subject-card h2 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 700; }
+    .subject-icon { font-size: 3rem; margin-bottom: 1.25rem; color: var(--primary); background: rgba(147, 129, 255, 0.1); width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: transform var(--transition-speed), background var(--transition-speed); }
+    .subject-card:hover .subject-icon { transform: scale(1.1); background: var(--primary); color: white; }
+    
+    .prep-banner { background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: var(--border-radius); padding: 2.5rem; color: white; margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--card-shadow); }
+    .prep-banner h2 { color: white; margin-bottom: 0.5rem; font-size: 2rem; }
+    .prep-banner p { color: rgba(255, 255, 255, 0.9); font-size: 1.1rem; margin: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="prep-banner">
+    <div>
+        <h2>Tech Interview Prep</h2>
+        <p>Review theoretical concepts commonly asked in technical rounds.</p>
+    </div>
+    <i class="fa-solid fa-graduation-cap" style="font-size: 5rem; opacity: 0.8;"></i>
+</div>
+
+<div class="subjects-grid">
+    {% for subject in subjects %}
+    <a href="{{ url_for('interview_prep_subject', subject=subject) }}" class="subject-card">
+        <div class="subject-icon">
+            {% if subject == 'DBMS' %}
+                <i class="fa-solid fa-database"></i>
+            {% elif subject == 'Operating Systems' %}
+                <i class="fa-brands fa-linux"></i>
+            {% elif subject == 'Computer Networks' %}
+                <i class="fa-solid fa-network-wired"></i>
+            {% elif subject == 'OOP' %}
+                <i class="fa-solid fa-cubes"></i>
+            {% else %}
+                <i class="fa-solid fa-book"></i>
+            {% endif %}
+        </div>
+        <h2>{{ subject }}</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; font-weight: 500; margin-top: 0.5rem;">Explore Questions <i class="fa-solid fa-arrow-right" style="font-size: 0.8rem; margin-left: 0.25rem;"></i></p>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

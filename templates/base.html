@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Placement Hub{% endblock %}</title>
+    
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
+    
+    <!-- Dark Mode Logic -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="brand"><i class="fa-solid fa-graduation-cap" style="margin-right: 0.5rem;"></i>Placement</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-item"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="/dashboard" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+                <li><a href="/progress" class="nav-item {% if request.endpoint == 'progress' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i> Progress Tracker</a></li>
+                <li><a href="/roadmap" class="nav-item {% if request.endpoint == 'roadmap_generator' or request.endpoint == 'view_roadmap' %}active{% endif %}"><i class="fa-solid fa-map-location-dot"></i> AI Roadmap</a></li>
+                <li><a href="/mock_test" class="nav-item {% if request.endpoint == 'mock_test_setup' or request.endpoint == 'mock_test_start' %}active{% endif %}"><i class="fa-solid fa-stopwatch"></i> Mock Tests</a></li>
+                <li><a href="/coding" class="nav-item {% if request.endpoint == 'coding_challenges' or request.endpoint == 'view_coding_problem' %}active{% endif %}"><i class="fa-solid fa-code"></i> Coding Challenges</a></li>
+                <li><a href="/aptitude" class="nav-item {% if request.endpoint == 'aptitude_categories' or request.endpoint == 'aptitude_quiz' %}active{% endif %}"><i class="fa-solid fa-brain"></i> Aptitude Tests</a></li>
+                <li><a href="/hr_prep" class="nav-item {% if request.endpoint == 'hr_prep' %}active{% endif %}"><i class="fa-solid fa-comments"></i> HR Study Guide</a></li>
+                <li><a href="/interview" class="nav-item {% if request.endpoint == 'interview_crm' %}active{% endif %}"><i class="fa-solid fa-address-book"></i> Interview CRM</a></li>
+                <li><a href="/prep" class="nav-item {% if request.endpoint == 'interview_prep' or request.endpoint == 'prep_questions' %}active{% endif %}"><i class="fa-solid fa-book"></i> Interview Prep</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <p class="user-info text-muted">Logged in as:<br><strong style="color: var(--text-primary);">{{ session.get('user_name') }}</strong></p>
+                <a href="/logout" class="btn btn-secondary w-100"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="dashboard-header flex-between">
+                <div>
+                    <h1>{% block page_title %}{% endblock %}</h1>
+                    <p>{% block page_subtitle %}{% endblock %}</p>
+                </div>
+                <div>
+                    <!-- Dark Mode Toggle Button -->
+                    <button id="theme-toggle" class="btn btn-secondary" style="padding: 0.5rem 1rem; border-radius: 50%; height: 45px; width: 45px;">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container mb-3">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+            
+        </main>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

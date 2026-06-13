@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Interview CRM{% endblock %}
+{% block page_subtitle %}Track your applications and prepare for HR rounds.{% endblock %}
+
+{% block head %}
+<style>
+    .kanban-board { display: flex; gap: 1.5rem; overflow-x: auto; padding-bottom: 1rem; margin-bottom: 3rem; }
+    .kanban-column { min-width: 320px; background: rgba(147, 129, 255, 0.05); border-radius: var(--border-radius); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; border: 1px solid var(--border-color); }
+    .column-header { font-weight: bold; padding-bottom: 0.75rem; border-bottom: 2px solid var(--primary); color: var(--text-primary); display: flex; justify-content: space-between; align-items: center; }
+    .column-badge { background: rgba(147, 129, 255, 0.2); color: var(--primary); padding: 0.2rem 0.6rem; border-radius: 1rem; font-size: 0.8rem; }
+    
+    .kanban-card { background: var(--card-bg); padding: 1.25rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); box-shadow: var(--card-shadow); transition: transform var(--transition-speed); }
+    .kanban-card:hover { transform: translateY(-2px); box-shadow: var(--hover-shadow); border-color: var(--primary-light); }
+    .kanban-card h3 { margin-bottom: 0.25rem; font-size: 1.1rem; color: var(--text-primary); }
+    .kanban-card p { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; }
+    .stage-select { width: 100%; padding: 0.6rem; border-radius: 0.25rem; border: 1px solid var(--border-color); font-family: inherit; background: var(--background); color: var(--text-primary); cursor: pointer; }
+    .stage-select:focus { outline: none; border-color: var(--primary); }
+    
+    .hr-section { background: var(--card-bg); padding: 2rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); box-shadow: var(--card-shadow); }
+    .hr-item { border-bottom: 1px solid var(--border-color); padding: 2rem 0; }
+    .hr-item:first-child { padding-top: 0; }
+    .hr-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .hr-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+    .hr-question { font-size: 1.1rem; font-weight: 500; color: var(--text-primary); flex-grow: 1; margin-right: 1rem; }
+    
+    .notes-area { width: 100%; height: 120px; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--border-color); font-family: inherit; resize: vertical; margin-bottom: 1rem; background: var(--background); color: var(--text-primary); }
+    .notes-area:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(147, 129, 255, 0.2); }
+    
+    .save-status { margin-left: 1rem; font-size: 0.9rem; color: var(--success); opacity: 0; transition: opacity 0.3s; font-weight: 500; }
+    
+    .add-app-form { display: flex; gap: 1rem; margin-bottom: 2rem; background: var(--card-bg); padding: 1.5rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); align-items: flex-end; box-shadow: var(--card-shadow); }
+    .form-group { display: flex; flex-direction: column; gap: 0.5rem; flex-grow: 1; }
+    .form-group label { font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); }
+    .form-group input { padding: 0.75rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border-color); background: var(--background); color: var(--text-primary); }
+    .form-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(147, 129, 255, 0.2); }
+    
+    .custom-checkbox { transform: scale(1.3); margin-right: 0.5rem; cursor: pointer; accent-color: var(--success); }
+    
+    /* Scrollbar for Kanban */
+    .kanban-board::-webkit-scrollbar { height: 8px; }
+    .kanban-board::-webkit-scrollbar-track { background: transparent; }
+    .kanban-board::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    .kanban-board::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Add Application Form -->
+<form action="{{ url_for('add_application') }}" method="POST" class="add-app-form">
+    <div class="form-group">
+        <label><i class="fa-regular fa-building"></i> Company Name</label>
+        <input type="text" name="company_name" required placeholder="e.g. Google">
+    </div>
+    <div class="form-group">
+        <label><i class="fa-solid fa-briefcase"></i> Role</label>
+        <input type="text" name="role" required placeholder="e.g. SWE Intern">
+    </div>
+    <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.5rem;"><i class="fa-solid fa-plus"></i> Add Application</button>
+</form>
+
+<!-- Kanban Board -->
+<h2 class="mb-3"><i class="fa-solid fa-layer-group" style="color: var(--primary); margin-right: 0.5rem;"></i>Application Tracker</h2>
+<div class="kanban-board">
+    {% for stage in stages %}
+    <div class="kanban-column">
+        <div class="column-header">
+            {{ stage }} 
+            <span class="column-badge">{{ kanban_board[stage]|length }}</span>
+        </div>
+        
+        {% for app in kanban_board[stage] %}
+        <div class="kanban-card">
+            <h3>{{ app.company_name }}</h3>
+            <p>{{ app.role }} <br> <small><i class="fa-regular fa-calendar-plus"></i> Applied: {{ app.applied_date }}</small></p>
+            
+            <form action="{{ url_for('update_application', app_id=app.id) }}" method="POST">
+                <select name="stage" class="stage-select" onchange="this.form.submit()">
+                    {% for s in stages %}
+                    <option value="{{ s }}" {% if app.stage == s %}selected{% endif %}>Move to: {{ s }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+
+<!-- HR Preparation -->
+<div class="flex-between mb-3 mt-4">
+    <h2><i class="fa-solid fa-clipboard-user" style="color: var(--primary); margin-right: 0.5rem;"></i>HR Question Prep</h2>
+    <a href="/hr_prep" class="btn btn-secondary"><i class="fa-solid fa-book-open"></i> Read Study Guide</a>
+</div>
+<div class="hr-section">
+    {% for q in hr_questions %}
+    <div class="hr-item" data-id="{{ q.id }}">
+        <div class="hr-header">
+            <div class="hr-question"><span style="color: var(--primary); font-weight: 800;">Q{{ loop.index }}.</span> {{ q.question_text }}</div>
+            <label style="display:flex; align-items:center; cursor:pointer; background: rgba(16, 185, 129, 0.05); padding: 0.5rem 1rem; border-radius: 2rem; border: 1px solid rgba(16, 185, 129, 0.2);">
+                <input type="checkbox" class="custom-checkbox prepared-check" {% if q.is_prepared %}checked{% endif %}>
+                <span style="font-weight:bold; font-size: 0.9rem; {% if q.is_prepared %}color:var(--success);{% else %}color:var(--text-secondary);{% endif %}">Prepared</span>
+            </label>
+        </div>
+        <textarea class="notes-area" placeholder="Write your personal answer or talking points here...">{{ q.notes if q.notes else '' }}</textarea>
+        <div style="display: flex; align-items: center;">
+            <button class="btn btn-primary btn-save-hr"><i class="fa-regular fa-floppy-disk"></i> Save Notes</button>
+            <span class="save-status"><i class="fa-solid fa-check"></i> Saved successfully!</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll('.hr-item').forEach(item => {
+        const saveBtn = item.querySelector('.btn-save-hr');
+        const qId = item.dataset.id;
+        
+        saveBtn.addEventListener('click', async () => {
+            const notes = item.querySelector('.notes-area').value;
+            const isPrepared = item.querySelector('.prepared-check').checked;
+            const statusSpan = item.querySelector('.save-status');
+            const originalHtml = saveBtn.innerHTML;
+            
+            saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+            
+            try {
+                const response = await fetch(`/interview/hr/save/${qId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ notes: notes, is_prepared: isPrepared })
+                });
+                
+                if(response.ok) {
+                    statusSpan.style.opacity = 1;
+                    setTimeout(() => statusSpan.style.opacity = 0, 2000);
+                    
+                    // Update color of prepared text
+                    const preparedSpan = item.querySelector('span:last-child');
+                    if(isPrepared) {
+                        preparedSpan.style.color = 'var(--success)';
+                    } else {
+                        preparedSpan.style.color = 'var(--text-secondary)';
+                    }
+                }
+            } catch(e) {
+                alert('Failed to save.');
+            } finally {
+                saveBtn.innerHTML = originalHtml;
+            }
+        });
+    });
+</script>
+{% endblock %}

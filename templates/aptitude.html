@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Aptitude Preparation{% endblock %}
+{% block page_subtitle %}Sharpen your analytical skills with timed quizzes.{% endblock %}
+
+{% block head %}
+<style>
+    .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+    .category-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 2rem; text-align: center; transition: all var(--transition-speed) ease; text-decoration: none; color: var(--text-primary); display: block; }
+    .category-card:hover { transform: translateY(-5px); box-shadow: var(--hover-shadow); border-color: var(--primary); }
+    .category-icon { font-size: 3rem; margin-bottom: 1rem; color: var(--primary); }
+    .category-title { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .category-desc { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="category-grid">
+    {% for cat in categories %}
+    <a href="{{ url_for('aptitude_quiz', category=cat) }}" class="category-card card">
+        <div class="category-icon">
+            {% if cat == 'Quantitative' %}<i class="fa-solid fa-calculator"></i>
+            {% elif cat == 'Logical Reasoning' %}<i class="fa-solid fa-puzzle-piece"></i>
+            {% elif cat == 'Verbal Ability' %}<i class="fa-solid fa-language"></i>
+            {% else %}<i class="fa-solid fa-chart-simple"></i>{% endif %}
+        </div>
+        <h2 class="category-title">{{ cat }}</h2>
+        <p class="category-desc">10 Minutes • Multiple Choice</p>
+        <span class="btn btn-primary w-100">Start Quiz</span>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

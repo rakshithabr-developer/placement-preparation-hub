@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block page_title %}
+    <a href="/roadmap" class="text-muted" style="font-size: 1rem; text-decoration: none; margin-bottom: 0.5rem; display: inline-block;"><i class="fa-solid fa-arrow-left"></i> Back to Generator</a><br>
+    {{ roadmap.company_name }} Study Plan
+{% endblock %}
+{% block page_subtitle %}
+    <strong><i class="fa-regular fa-calendar-days" style="color: var(--primary);"></i> Duration:</strong> {{ roadmap.days_available }} Days &nbsp;|&nbsp; 
+    <strong><i class="fa-solid fa-sliders" style="color: var(--primary);"></i> Level:</strong> {{ roadmap.skill_level }}
+{% endblock %}
+
+{% block head %}
+<style>
+    .timeline { position: relative; max-width: 800px; margin: 0 auto; padding: 2rem 0; }
+    .timeline::after { content: ''; position: absolute; width: 4px; background-color: var(--border-color); top: 0; bottom: 0; left: 50%; margin-left: -2px; border-radius: 2px; }
+    
+    .timeline-item { padding: 10px 40px; position: relative; background-color: inherit; width: 50%; box-sizing: border-box; }
+    .timeline-item::after { content: ''; position: absolute; width: 20px; height: 20px; right: -10px; background-color: var(--card-bg); border: 4px solid var(--primary); top: 15px; border-radius: 50%; z-index: 1; box-shadow: 0 0 0 4px rgba(147, 129, 255, 0.2); }
+    .left { left: 0; }
+    .right { left: 50%; }
+    .right::after { left: -10px; }
+    
+    .content { padding: 1.5rem; background-color: var(--card-bg); position: relative; border-radius: var(--border-radius); border: 1px solid var(--border-color); box-shadow: var(--card-shadow); transition: transform var(--transition-speed), box-shadow var(--transition-speed); }
+    .content:hover { transform: scale(1.02); border-color: var(--primary-light); box-shadow: var(--hover-shadow); }
+    
+    .day-label { font-weight: 700; color: var(--primary); font-size: 1.2rem; margin-bottom: 0.75rem; display: flex; align-items: center; }
+    .day-label::before { content: '\f133'; font-family: 'Font Awesome 6 Free'; font-weight: 400; margin-right: 0.5rem; font-size: 1rem; }
+    
+    .category-badge { display: inline-block; background: rgba(147, 129, 255, 0.1); padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.8rem; margin-bottom: 0.75rem; font-weight: 600; }
+    .cat-Coding { background: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2); }
+    .cat-Aptitude { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
+    .cat-Core { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+    .cat-HR { background: rgba(236, 72, 153, 0.1); color: #ec4899; border: 1px solid rgba(236, 72, 153, 0.2); }
+    
+    .topic { font-size: 1.15rem; font-weight: 600; margin: 0; color: var(--text-primary); line-height: 1.4; }
+    
+    /* Responsive timeline */
+    @media screen and (max-width: 600px) {
+        .timeline::after { left: 31px; }
+        .timeline-item { width: 100%; padding-left: 70px; padding-right: 0; }
+        .timeline-item::after { left: 21px; }
+        .right { left: 0; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="timeline">
+    {% for item in roadmap.data %}
+    <div class="timeline-item {% if loop.index % 2 == 1 %}left{% else %}right{% endif %}">
+        <div class="content">
+            <div class="day-label">Day {{ item.day }}</div>
+            {% set cat_class = 'cat-HR' %}
+            {% if 'Coding' in item.category %}{% set cat_class = 'cat-Coding' %}{% endif %}
+            {% if 'Aptitude' in item.category %}{% set cat_class = 'cat-Aptitude' %}{% endif %}
+            {% if 'Core CS' in item.category %}{% set cat_class = 'cat-Core' %}{% endif %}
+            
+            <span class="category-badge {{ cat_class }}">{{ item.category }}</span>
+            <h3 class="topic">{{ item.topic }}</h3>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

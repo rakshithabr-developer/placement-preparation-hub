@@ -1,0 +1,91 @@
+{% extends "admin_layout.html" %}
+{% block title %}Coding Problems - Admin Panel{% endblock %}
+{% block nav_coding %}active{% endblock %}
+
+{% block header_title %}Coding Problems{% endblock %}
+{% block header_subtitle %}Manage coding challenges and problem sets.{% endblock %}
+
+{% block content %}
+<div class="add-form">
+    <h3 style="margin-top: 0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);"><i class="fa-solid fa-plus-circle" style="color: var(--primary);"></i> Add New Problem</h3>
+    <form action="{{ url_for('add_coding') }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+            <div>
+                <div class="form-group">
+                    <label>Topic</label>
+                    <input type="text" name="topic" required placeholder="e.g., Arrays">
+                </div>
+                <div class="form-group">
+                    <label>Difficulty</label>
+                    <select name="difficulty">
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" required placeholder="e.g., Two Sum">
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>Problem Statement</label>
+            <textarea name="problem_statement" rows="6" required></textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label>Sample Input</label>
+                <textarea name="sample_input" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Sample Output</label>
+                <textarea name="sample_output" rows="3" required></textarea>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn-submit" style="margin-top: 1rem;"><i class="fa-solid fa-check"></i> Add Problem</button>
+    </form>
+</div>
+
+<div style="background: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--card-shadow); overflow: hidden; border: 1px solid var(--border-color);">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Topic</th>
+                <th>Title</th>
+                <th>Difficulty</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for q in questions %}
+            <tr>
+                <td>#{{ q.id }}</td>
+                <td><span style="background: rgba(147, 129, 255, 0.1); padding: 0.3rem 0.6rem; border-radius: 0.25rem; font-size: 0.85rem; color: var(--primary); font-weight: 600;">{{ q.topic }}</span></td>
+                <td style="font-weight: 600; color: var(--text-primary);">{{ q.title }}</td>
+                <td>
+                    {% if q.difficulty == 'Easy' %}<span style="color: var(--success); font-weight: 600;"><i class="fa-solid fa-circle" style="font-size: 0.5rem; vertical-align: middle; margin-right: 0.25rem;"></i>Easy</span>{% endif %}
+                    {% if q.difficulty == 'Medium' %}<span style="color: var(--warning); font-weight: 600;"><i class="fa-solid fa-circle" style="font-size: 0.5rem; vertical-align: middle; margin-right: 0.25rem;"></i>Medium</span>{% endif %}
+                    {% if q.difficulty == 'Hard' %}<span style="color: var(--danger); font-weight: 600;"><i class="fa-solid fa-circle" style="font-size: 0.5rem; vertical-align: middle; margin-right: 0.25rem;"></i>Hard</span>{% endif %}
+                </td>
+                <td>
+                    <form action="{{ url_for('delete_coding', id=q.id) }}" method="POST" onsubmit="return confirm('Delete this problem?');">
+                        <button type="submit" class="btn-delete"><i class="fa-solid fa-trash-can"></i> Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-secondary);">No coding problems found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

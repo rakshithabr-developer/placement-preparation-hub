@@ -1,0 +1,75 @@
+{% extends "admin_layout.html" %}
+{% block title %}Admin Dashboard - Placement Hub{% endblock %}
+{% block nav_dash %}active{% endblock %}
+
+{% block header_title %}Admin Dashboard{% endblock %}
+{% block header_subtitle %}Overview of platform statistics and content.{% endblock %}
+
+{% block content %}
+<style>
+    .admin-stat-card {
+        background: var(--card-bg);
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--card-shadow);
+        border-left: 5px solid var(--primary);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+        min-height: 160px;
+    }
+    .admin-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--hover-shadow);
+    }
+    .admin-stat-icon {
+        background: rgba(147, 129, 255, 0.1);
+        padding: 0.75rem;
+        border-radius: 50%;
+        color: var(--primary);
+    }
+</style>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+    <div class="admin-stat-card">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+            <div class="admin-stat-icon">
+                <i class="fa-solid fa-users fa-lg"></i>
+            </div>
+            <h3 style="margin: 0; color: var(--text-secondary); font-size: 1.1rem;">Total Users</h3>
+        </div>
+        <p style="margin: 0; font-size: 2.5rem; font-weight: 700; color: var(--text-primary);">{{ stats.users }}</p>
+    </div>
+    
+    <div class="admin-stat-card">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+            <div class="admin-stat-icon">
+                <i class="fa-solid fa-stopwatch fa-lg"></i>
+            </div>
+            <h3 style="margin: 0; color: var(--text-secondary); font-size: 1.1rem;">Mock Tests Taken</h3>
+        </div>
+        <p style="margin: 0; font-size: 2.5rem; font-weight: 700; color: var(--text-primary);">{{ stats.tests_taken }}</p>
+    </div>
+    
+    <div class="admin-stat-card">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+            <div class="admin-stat-icon">
+                <i class="fa-solid fa-code fa-lg"></i>
+            </div>
+            <h3 style="margin: 0; color: var(--text-secondary); font-size: 1.1rem;">Coding Problems</h3>
+        </div>
+        <p style="margin: 0; font-size: 2.5rem; font-weight: 700; color: var(--text-primary);">{{ stats.coding }}</p>
+    </div>
+    
+    <div class="admin-stat-card">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+            <div class="admin-stat-icon">
+                <i class="fa-solid fa-brain fa-lg"></i>
+            </div>
+            <h3 style="margin: 0; color: var(--text-secondary); font-size: 1.1rem;">Aptitude Questions</h3>
+        </div>
+        <p style="margin: 0; font-size: 2.5rem; font-weight: 700; color: var(--text-primary);">{{ stats.aptitude }}</p>
+    </div>
+</div>
+{% endblock %}

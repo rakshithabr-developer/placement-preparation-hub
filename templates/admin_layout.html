@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel - Placement Hub{% endblock %}</title>
+    
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
+    
+    <!-- Dark Mode Logic -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    
+    <style>
+        .admin-sidebar {
+            background: var(--primary);
+            color: white;
+            border-right: none;
+        }
+        .admin-sidebar .brand {
+            color: white;
+        }
+        .admin-sidebar .nav-item {
+            color: rgba(255, 255, 255, 0.85);
+            transition: all var(--transition-speed);
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+        }
+        .admin-sidebar .nav-item:hover, .admin-sidebar .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+        .data-table th, .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        .data-table th {
+            background: rgba(147, 129, 255, 0.05);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background var(--transition-speed);
+        }
+        .btn-delete:hover { background: #dc2626; }
+        
+        .add-form {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-secondary); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            background: var(--background);
+            color: var(--text-primary);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(147, 129, 255, 0.2);
+        }
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background var(--transition-speed);
+        }
+        .btn-submit:hover { background: var(--primary-light); }
+        
+        .admin-sidebar-logout {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            border: none !important;
+            transition: background var(--transition-speed) ease !important;
+        }
+        .admin-sidebar-logout:hover {
+            background: rgba(255, 255, 255, 0.3) !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar admin-sidebar">
+            <div class="sidebar-header">
+                <h2 class="brand"><i class="fa-solid fa-shield-halved" style="margin-right: 0.5rem;"></i>Admin Panel</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/admin/dashboard" class="nav-item {% block nav_dash %}{% endblock %}"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+                <li><a href="/admin/users" class="nav-item {% block nav_users %}{% endblock %}"><i class="fa-solid fa-users"></i> Manage Users</a></li>
+                <li><a href="/admin/aptitude" class="nav-item {% block nav_aptitude %}{% endblock %}"><i class="fa-solid fa-brain"></i> Aptitude Questions</a></li>
+                <li><a href="/admin/coding" class="nav-item {% block nav_coding %}{% endblock %}"><i class="fa-solid fa-code"></i> Coding Problems</a></li>
+                <li><a href="/admin/interview" class="nav-item {% block nav_interview %}{% endblock %}"><i class="fa-solid fa-comments"></i> Interview Q&A</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <p class="user-info text-muted" style="color: rgba(255,255,255,0.8) !important;">Logged in as:<br><strong style="color: white;">Admin</strong></p>
+                <a href="/admin/logout" class="btn btn-secondary w-100 admin-sidebar-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="dashboard-header flex-between">
+                <div>
+                    <h1>{% block header_title %}Admin Dashboard{% endblock %}</h1>
+                    <p>{% block header_subtitle %}Manage placement hub content and users.{% endblock %}</p>
+                </div>
+                <div>
+                    <!-- Dark Mode Toggle Button -->
+                    <button id="theme-toggle" class="btn btn-secondary" style="padding: 0.5rem 1rem; border-radius: 50%; height: 45px; width: 45px;">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container mb-3">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+            
+        </main>
+    </div>
+</body>
+</html>

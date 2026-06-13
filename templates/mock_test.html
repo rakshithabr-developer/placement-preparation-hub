@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Mock Assessment Center{% endblock %}
+{% block page_subtitle %}Take timed, randomized aptitude tests to simulate real placement conditions.{% endblock %}
+
+{% block head %}
+<style>
+    .hero-card { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-radius: var(--border-radius); padding: 3rem; text-align: center; margin-bottom: 3rem; box-shadow: var(--card-shadow); }
+    .hero-card h2 { font-size: 2.5rem; margin: 0 0 1rem 0; color: white; }
+    .hero-card p { font-size: 1.2rem; opacity: 0.9; margin-bottom: 2rem; color: white; }
+    .btn-start { background: white; color: var(--primary); padding: 1rem 2.5rem; border-radius: 2rem; font-size: 1.2rem; font-weight: bold; text-decoration: none; display: inline-block; transition: transform var(--transition-speed), box-shadow var(--transition-speed); }
+    .btn-start:hover { transform: translateY(-3px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); color: var(--primary); }
+    
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+    .result-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 1.5rem; text-decoration: none; color: var(--text-primary); display: flex; align-items: center; transition: transform var(--transition-speed), box-shadow var(--transition-speed); }
+    .result-card:hover { transform: translateY(-5px); box-shadow: var(--hover-shadow); border-color: var(--primary); }
+    .score-circle { width: 60px; height: 60px; border-radius: 50%; background: rgba(147, 129, 255, 0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; margin-right: 1.5rem; color: var(--primary); border: 3px solid var(--primary); }
+    .result-info h3 { margin: 0 0 0.25rem 0; }
+    .result-info p { margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-card">
+    <h2>Take a Mock Test</h2>
+    <p>10 Random Questions • 5 Minutes • Auto Submit</p>
+    <a href="/mock_test/start" class="btn-start"><i class="fa-solid fa-stopwatch"></i> Start Test Now</a>
+</div>
+
+{% if past_results %}
+<h2 class="mb-3"><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary); margin-right: 0.5rem;"></i>Your Past Results</h2>
+<div class="results-grid">
+    {% for r in past_results %}
+    <a href="{{ url_for('mock_test_result', result_id=r.id) }}" class="result-card">
+        <div class="score-circle">
+            {{ r.score }}/{{ r.total_questions }}
+        </div>
+        <div class="result-info">
+            <h3>{{ r.percentage }}% Score</h3>
+            <p>{{ r.created_at.strftime('%B %d, %Y - %I:%M %p') }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

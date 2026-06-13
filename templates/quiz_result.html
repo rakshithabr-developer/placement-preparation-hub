@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Quiz Results{% endblock %}
+{% block page_subtitle %}Review your performance.{% endblock %}
+
+{% block head %}
+<style>
+    .result-header { text-align: center; margin-bottom: 3rem; background: var(--card-bg); padding: 3rem; border-radius: var(--border-radius); box-shadow: var(--card-shadow); border: 1px solid var(--border-color); }
+    .score-display { font-size: 4rem; font-weight: 800; color: var(--primary); margin: 1rem 0; }
+    .detail-card { background: var(--card-bg); padding: 1.5rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); margin-bottom: 1.5rem; }
+    .detail-card.correct { border-left: 5px solid var(--success); }
+    .detail-card.incorrect { border-left: 5px solid var(--danger); }
+    .explanation { background: rgba(147, 129, 255, 0.1); padding: 1rem; border-radius: 0.5rem; margin-top: 1rem; font-size: 0.95rem; }
+    .ans-badge { padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-weight: bold; font-size: 0.85rem; }
+    .badge-green { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+    .badge-red { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    {% if not result %}
+    <div class="result-header" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2);">
+        <h1 style="color: var(--danger);">No Quiz Result Found</h1>
+        <p style="color: var(--text-secondary);">We couldn't find an active quiz submission. Please start a new quiz.</p>
+        <a href="/aptitude" class="btn btn-danger mt-2">Back to Categories</a>
+    </div>
+    {% else %}
+    <div class="result-header">
+        <h1>Quiz Complete! <i class="fa-solid fa-party-horn" style="color: var(--warning);"></i></h1>
+        <div class="score-display">{{ result.score }} / {{ result.total }}</div>
+        <p>Your score has been recorded in your dashboard.</p>
+        <a href="/dashboard" class="btn btn-primary mt-2">Return to Dashboard</a>
+    </div>
+
+    <h2>Detailed Review</h2>
+    {% for detail in result.details %}
+    <div class="detail-card {% if detail.is_correct %}correct{% else %}incorrect{% endif %}">
+        <div class="flex-between mb-2" style="align-items: flex-start;">
+            <h3 style="margin: 0; flex: 1; padding-right: 1rem; font-size: 1.1rem;">{{ detail.question }}</h3>
+            {% if detail.is_correct %}
+                <span class="ans-badge badge-green" style="font-size: 1rem; white-space: nowrap;"><i class="fa-solid fa-check"></i> Correct</span>
+            {% else %}
+                <span class="ans-badge badge-red" style="font-size: 1rem; white-space: nowrap;"><i class="fa-solid fa-xmark"></i> Wrong</span>
+            {% endif %}
+        </div>
+        
+        <p class="mb-1">
+            <strong>Your Answer:</strong> <span style="color: {% if detail.is_correct %}var(--success){% else %}var(--danger){% endif %}; font-weight: bold;">{{ detail.user_answer }}</span>
+        </p>
+        <p class="mb-1">
+            <strong>Correct Answer:</strong> <span style="color: var(--success); font-weight: bold;">{{ detail.correct_answer }}</span>
+        </p>
+        
+        <div class="explanation">
+            <strong>Explanation:</strong> {{ detail.explanation }}
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}
